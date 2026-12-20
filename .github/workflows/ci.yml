@@ -78,8 +78,9 @@ jobs:
       - run: npm --prefix sdks/typescript ci
       - run: npm --prefix sdks/typescript run build
       - run: npm --prefix packages/react ci
+      # Keep Playwright and axe on the same locked playwright-core when swapping React.
       - if: matrix.react == '18.3.1'
-        run: npm --prefix packages/react install --no-save --package-lock=false react@18.3.1 react-dom@18.3.1
+        run: npm --prefix packages/react install --no-save react@18.3.1 react-dom@18.3.1
       - run: npm --prefix packages/react run typecheck
       - run: npm --prefix packages/react test
       - run: npm --prefix packages/react run build

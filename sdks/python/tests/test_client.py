@@ -85,3 +85,18 @@ def test_upload_uses_raw_bytes_and_supplied_media_type(header):
         client = StarlingClient(access_token="test-token", httpx_client=http)
         result = client.feed.upload_attachment(account_uid="account", category_uid="category", feed_item_uid="feed-item", request=data, request_options={"additional_headers": {header: "image/png"}})
         assert result == "attachment-1"
+
+
+@pytest.mark.parametrize("kind", ["CONNECTED", "EXPENSE", "U16"])
+def test_current_spending_space_types(kind):
+    def respond(request):
+        assert request.url.path == "/api/v2/account/account-1/spaces/spending/space-1"
+        return httpx.Response(200, json={
+            "spaceUid": "space-1", "name": "Example", "state": "ACTIVE",
+            "spendingSpaceType": kind, "balance": {"currency": "GBP", "minorUnits": 25},
+        })
+
+    with httpx.Client(transport=httpx.MockTransport(respond)) as http:
+        client = StarlingClient(access_token="test-token", httpx_client=http)
+        space = client.spaces.get_spending_space(account_uid="account-1", space_uid="space-1")
+        assert space.spending_space_type == kind

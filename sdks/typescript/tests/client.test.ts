@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { StarlingClient, StarlingEnvironment, StarlingError } from "../src/index.js";
+import { Starling, StarlingClient, StarlingEnvironment, StarlingError } from "../src/index.js";
 
 test("uses sandbox bearer auth and returns raw response metadata", async () => {
   const client = new StarlingClient({ accessToken: "test-token", fetch: async (input, init) => {
@@ -58,4 +58,13 @@ test("uploads raw attachment bytes with the supplied media type", async () => {
     return Response.json("attachment-1");
   }});
   assert.equal(await client.feed.uploadAttachment(new Blob([bytes], { type: "image/png" }), "account", "category", "feed-item"), "attachment-1");
+});
+
+test("exposes current spending space types and refund and referral sources", () => {
+  const spaces = Starling.SpendingSpace.SpendingSpaceType;
+  assert.deepEqual(Object.values(spaces).sort(), ["CONNECTED", "EXPENSE", "U16"]);
+  const sources = Starling.FeedItem.Source;
+  assert.equal(sources.LoanRefund, "LOAN_REFUND");
+  assert.equal(sources.MarketingReferralsReward, "MARKETING_REFERRALS_REWARD");
+  assert.equal(sources.BusinessReferralsReward, "BUSINESS_REFERRALS_REWARD");
 });
