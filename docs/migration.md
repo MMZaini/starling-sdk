@@ -39,3 +39,20 @@ names on the TypeScript wire models remain Starling's names.
 Python is a separate package: `pip install starling-bank-sdk`, then
 `from starling_bank import StarlingClient`. Its resource methods and model fields
 use snake_case.
+
+## Upgrading from 0.1.x to 0.2.0
+
+Starling changed the values returned in `spendingSpaceType`. Update any exhaustive
+switches and references to `Starling.SpendingSpace.SpendingSpaceType`. Python
+exposes the same wire values through `spending_space_type`.
+
+| Previous value | Current value |
+| --- | --- |
+| `SHOPPING`, `CHILDCARE`, `HELPING_OUT` | `CONNECTED` |
+| `YOUNG_PERSON` | `U16` |
+| `EXPENSE` | `EXPENSE` |
+| `SPARE_CARD`, `CHILDCARE_V2`, `SHOPPING_V2`, `SPARE` | Removed without a documented replacement |
+
+Handle historical values separately if you store old responses. Feed sources now
+also include `LOAN_REFUND`, `MARKETING_REFERRALS_REWARD` and
+`BUSINESS_REFERRALS_REWARD`.
